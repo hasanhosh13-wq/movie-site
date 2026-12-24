@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import MovieCard from "./MovieCard.jsx";
 import "./MovieList.css";
@@ -12,6 +11,9 @@ function MovieList({ favorites = [], toggleFavorite }) {
   // רשימת ז'אנרים ללא כפילויות
   const genres = [...new Set(movies.map(movie => movie.genre))];
 
+  // סרטים עם דירוג גבוה
+  const topRated = movies.filter(movie => movie.rating >= 8.7);
+
   // סינון סרטים
   const filteredMovies = movies.filter(movie =>
     (genre === "All" || movie.genre === genre) &&
@@ -24,7 +26,23 @@ function MovieList({ favorites = [], toggleFavorite }) {
   return (
     <section className="movie-list">
 
-      <div className="toolbar">
+      <h2 className="movie-list__title">
+        הכי מדורגים
+      </h2>
+
+      <div className="movie-list__grid">
+        {topRated.map(movie => (
+          <MovieCard
+            key={movie.title}
+            {...movie}
+            isFavorite={favorites.some(m => m.title === movie.title)}
+            onToggleFavorite={() => toggleFavorite(movie)}
+          />
+        ))}
+      </div>
+
+      <div className="toolbar" style={{ marginTop: "32px" }}>
+
         <button
           className={onlyAvailable ? "btn btn--active" : "btn"}
           onClick={() => {
@@ -57,6 +75,7 @@ function MovieList({ favorites = [], toggleFavorite }) {
             {g}
           </button>
         ))}
+
       </div>
 
       <h2 className="movie-list__title">
@@ -64,16 +83,18 @@ function MovieList({ favorites = [], toggleFavorite }) {
       </h2>
 
       {filteredMovies.length === 0 ? (
-        <p className="movie-list__empty">לא נמצאו סרטים</p>
+        <p className="movie-list__empty">
+          לא נמצאו סרטים
+        </p>
       ) : (
         <div className="movie-list__grid">
           {visibleMovies.map(movie => (
-         <MovieCard
-  key={movie.title}
-  {...movie}
-  isFavorite={favorites.some(m => m.title === movie.title)}
-  onToggleFavorite={() => toggleFavorite(movie)}
-/>
+            <MovieCard
+              key={movie.title}
+              {...movie}
+              isFavorite={favorites.some(m => m.title === movie.title)}
+              onToggleFavorite={() => toggleFavorite(movie)}
+            />
           ))}
         </div>
       )}
