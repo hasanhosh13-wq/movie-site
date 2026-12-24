@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import MovieCard from "./MovieCard.jsx";
 import "./MovieList.css";
@@ -62,6 +63,7 @@ const movies = [
 function MovieList() {
   const [genre, setGenre] = useState("All");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(4);
 
   // רשימת ז'אנרים ללא כפילויות
   const genres = [...new Set(movies.map(movie => movie.genre))];
@@ -72,20 +74,29 @@ function MovieList() {
     (!onlyAvailable || movie.available)
   );
 
+  // הצגת ארבעה סרטים בהתחלה
+  const visibleMovies = filteredMovies.slice(0, visibleCount);
+
   return (
     <section className="movie-list">
 
       <div className="toolbar">
         <button
           className={onlyAvailable ? "btn btn--active" : "btn"}
-          onClick={() => setOnlyAvailable(!onlyAvailable)}
+          onClick={() => {
+            setOnlyAvailable(!onlyAvailable);
+            setVisibleCount(4);
+          }}
         >
           רק זמינים לצפייה
         </button>
 
         <button
           className={genre === "All" ? "btn btn--active" : "btn"}
-          onClick={() => setGenre("All")}
+          onClick={() => {
+            setGenre("All");
+            setVisibleCount(4);
+          }}
         >
           הכל
         </button>
@@ -94,7 +105,10 @@ function MovieList() {
           <button
             key={g}
             className={genre === g ? "btn btn--active" : "btn"}
-            onClick={() => setGenre(g)}
+            onClick={() => {
+              setGenre(g);
+              setVisibleCount(4);
+            }}
           >
             {g}
           </button>
@@ -109,9 +123,21 @@ function MovieList() {
         <p className="movie-list__empty">לא נמצאו סרטים</p>
       ) : (
         <div className="movie-list__grid">
-          {filteredMovies.map(movie => (
+          {visibleMovies.map(movie => (
             <MovieCard key={movie.title} {...movie} />
           ))}
+        </div>
+      )}
+
+      {/* כפתור הצגת סרטים נוספים */}
+      {visibleCount < filteredMovies.length && (
+        <div style={{ textAlign: "center", marginTop: "24px" }}>
+          <button
+            className="btn"
+            onClick={() => setVisibleCount(count => count + 4)}
+          >
+            הצג עוד
+          </button>
         </div>
       )}
 
