@@ -60,33 +60,61 @@ const movies = [
 ];
 
 function MovieList() {
-  // סינון סרטים
   const [genre, setGenre] = useState("All");
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
 
-  const filteredMovies = movies.filter(
-    movie => genre === "All" || movie.genre === genre
+  // רשימת ז'אנרים ללא כפילויות
+  const genres = [...new Set(movies.map(movie => movie.genre))];
+
+  // סינון סרטים
+  const filteredMovies = movies.filter(movie =>
+    (genre === "All" || movie.genre === genre) &&
+    (!onlyAvailable || movie.available)
   );
 
   return (
     <section className="movie-list">
-      <h2 className="movie-list__title">כל הסרטים</h2>
 
-      <select
-        value={genre}
-        onChange={e => setGenre(e.target.value)}
-      >
-        <option value="All">כל הסרטים</option>
-        <option value="Sci-Fi">Sci-Fi</option>
-        <option value="Animation">Animation</option>
-        <option value="Thriller">Thriller</option>
-        <option value="Action">Action</option>
-      </select>
+      <div className="toolbar">
+        <button
+          className={onlyAvailable ? "btn btn--active" : "btn"}
+          onClick={() => setOnlyAvailable(!onlyAvailable)}
+        >
+          רק זמינים לצפייה
+        </button>
 
-      <div className="movie-list__grid">
-        {filteredMovies.map(movie => (
-          <MovieCard key={movie.title} {...movie} />
+        <button
+          className={genre === "All" ? "btn btn--active" : "btn"}
+          onClick={() => setGenre("All")}
+        >
+          הכל
+        </button>
+
+        {genres.map(g => (
+          <button
+            key={g}
+            className={genre === g ? "btn btn--active" : "btn"}
+            onClick={() => setGenre(g)}
+          >
+            {g}
+          </button>
         ))}
       </div>
+
+      <h2 className="movie-list__title">
+        כל הסרטים ({filteredMovies.length})
+      </h2>
+
+      {filteredMovies.length === 0 ? (
+        <p className="movie-list__empty">לא נמצאו סרטים</p>
+      ) : (
+        <div className="movie-list__grid">
+          {filteredMovies.map(movie => (
+            <MovieCard key={movie.title} {...movie} />
+          ))}
+        </div>
+      )}
+
     </section>
   );
 }
