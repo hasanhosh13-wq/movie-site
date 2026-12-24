@@ -1,10 +1,21 @@
 import { useState } from "react";
 import Header from "./components/Header.jsx";
 import MovieList from "./components/MovieList.jsx";
+import MovieCard from "./components/MovieCard.jsx";
 import Footer from "./components/Footer.jsx";
 
 function App() {
   const [page, setPage] = useState("movies");
+  const [favorites, setFavorites] = useState([]);
+
+  // הוספה והסרה מרשימת המועדפים
+  function toggleFavorite(movie) {
+    setFavorites(prev =>
+      prev.some(m => m.title === movie.title)
+        ? prev.filter(m => m.title !== movie.title)
+        : [...prev, movie]
+    );
+  }
 
   return (
     <>
@@ -17,12 +28,33 @@ function App() {
               <h1>הקטלוג</h1>
               <p>סרטים שכדאי לראות — הישנים הטובים והחדשים.</p>
             </section>
-            <MovieList />
+
+            <MovieList
+              favorites={favorites}
+              toggleFavorite={toggleFavorite}
+            />
           </>
         )}
 
         {page === "favorites" && (
-          <h1>הרשימה שלי</h1>
+          <section>
+            <h1>הרשימה שלי ({favorites.length})</h1>
+
+            {favorites.length === 0 && (
+              <p>אין סרטים ברשימה</p>
+            )}
+
+            <div className="movie-list__grid">
+              {favorites.map(movie => (
+                <MovieCard
+                  key={movie.title}
+                  {...movie}
+                  isFavorite={true}
+                  onToggleFavorite={() => toggleFavorite(movie)}
+                />
+              ))}
+            </div>
+          </section>
         )}
 
         {page === "about" && (
